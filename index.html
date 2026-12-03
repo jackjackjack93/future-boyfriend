@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF0F5">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미래 남친">
+<meta name="description" content="야레야레, 당신의 남자친구를 찾아볼까옹? 돌림판을 돌려 미래 남자친구를 만나 보세요.">
+<meta property="og:title" content="당신의 미래 남자친구는?">
+<meta property="og:description" content="야레야레, 당신의 남자친구를 찾아볼까옹? 🫶">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jackjackjack93.github.io/future-boyfriend/">
+<meta property="og:image" content="https://jackjackjack93.github.io/future-boyfriend/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>미래 남친 돌림판</title>
+<style>
+  :root {
+    --bg: #FFF0F5;
+    --card: #FFFFFF;
+    --ink: #3A2230;
+    --sub: #8A6878;
+    --pink: #FF5C9A;
+    --pink-deep: #E63E80;
+    --pink-soft: #FFD9E8;
+    --line: #F6D5E2;
+    --shadow: 0 8px 24px rgba(200, 60, 120, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { height: 100%; background: var(--bg); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    overscroll-behavior-y: none;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at 20% 10%, #FFE3EE 0, transparent 40%), radial-gradient(circle at 85% 90%, #FFE6F0 0, transparent 45%);
+    background-attachment: fixed;
+  }
+  .app {
+    max-width: 480px; margin: 0 auto;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.on { display: flex; animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .head { text-align: center; }
+  .head .kicker { display: inline-block; background: var(--pink-soft); color: var(--pink-deep); font-weight: 800; font-size: 13.5px; padding: 6px 12px; border-radius: 99px; }
+  .head h1 { font-size: clamp(26px, 7.5vw, 32px); font-weight: 900; margin-top: 12px; line-height: 1.3; }
+  .head h1 em { font-style: normal; color: var(--pink); }
+  .head p { color: var(--sub); font-size: 15px; margin-top: 8px; line-height: 1.55; }
+
+  /* 돌림판 */
+  .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 0 10px; }
+  .wheel-box { position: relative; width: min(84vw, 360px, 46vh); aspect-ratio: 1; }
+  .wheel {
+    width: 100%; height: 100%; border-radius: 50%;
+    box-shadow: 0 0 0 8px #fff, 0 0 0 11px var(--pink-soft), var(--shadow);
+    transform: rotate(0deg);
+    will-change: transform;
+  }
+  .wheel svg { width: 100%; height: 100%; display: block; }
+  .pointer {
+    position: absolute; left: 50%; top: -14px; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 16px solid transparent; border-right: 16px solid transparent;
+    border-top: 30px solid var(--pink-deep);
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,.18));
+    z-index: 3;
+  }
+  .hub {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 24%; aspect-ratio: 1; border-radius: 50%;
+    background: #fff; box-shadow: 0 4px 12px rgba(200,60,120,.25);
+    display: grid; place-items: center;
+    font-size: clamp(26px, 8vw, 36px);
+    z-index: 2;
+  }
+  .hub.beat { animation: beat .5s ease-in-out infinite; }
+  @keyframes beat { 50% { transform: translate(-50%, -50%) scale(1.12); } }
+
+  /* 주문 말풍선 */
+  .chant {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(.6);
+    background: #fff; color: var(--pink-deep);
+    font-weight: 900; font-size: clamp(22px, 6.6vw, 30px);
+    padding: 14px 22px; border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(230, 62, 128, .3);
+    white-space: nowrap; opacity: 0; pointer-events: none; z-index: 5;
+  }
+  .chant.pop { animation: pop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  .chant.final { background: var(--pink); color: #fff; font-size: clamp(30px, 9vw, 40px); }
+  @keyframes pop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+    75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(.95); }
+  }
+
+  .btn {
+    display: block; width: 100%; min-height: 58px;
+    border: 0; border-radius: 18px;
+    font: inherit; font-size: 18px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+    transition: transform .08s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: .55; }
+  .btn-main { background: linear-gradient(135deg, #FF7EB0, var(--pink-deep)); color: #fff; box-shadow: 0 8px 18px rgba(230, 62, 128, .35); }
+  .btn-sub { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+  .hint { text-align: center; color: var(--sub); font-size: 13px; margin-top: 10px; }
+
+  /* 하트 터짐 */
+  .heart {
+    position: fixed; pointer-events: none; z-index: 20;
+    font-size: 22px; will-change: transform, opacity;
+    animation: fly 1.3s ease-out forwards;
+  }
+  @keyframes fly {
+    0% { opacity: 1; transform: translate(0, 0) scale(.6); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(var(--rot)); }
+  }
+
+  /* 결과 */
+  .result { gap: 14px; }
+  .r-head { text-align: center; padding-top: 4px; }
+  .r-head .label { color: var(--sub); font-weight: 700; font-size: 15px; }
+  .photo-wrap { position: relative; width: min(56vw, 220px); aspect-ratio: 1; margin: 14px auto 8px; animation: bounceIn .7s cubic-bezier(.2,1.5,.4,1) both; }
+  .photo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 4px var(--pink), 0 12px 30px rgba(230, 62, 128, .35); display: block; }
+  .photo-wrap .badge { position: absolute; right: -6px; bottom: 6px; background: var(--pink); color: #fff; font-weight: 900; font-size: 15px; padding: 7px 12px; border-radius: 99px; box-shadow: 0 4px 10px rgba(230,62,128,.4); transform: rotate(-8deg); }
+  .photo-wrap .spark { position: absolute; font-size: 26px; animation: twinkle 1.2s ease-in-out infinite; }
+  .photo-wrap .s1 { left: -10px; top: 6px; } .photo-wrap .s2 { right: -4px; top: -8px; animation-delay: .4s; } .photo-wrap .s3 { left: 2px; bottom: -4px; animation-delay: .8s; }
+  @keyframes twinkle { 50% { transform: scale(1.3) rotate(15deg); opacity: .6; } }
+  @keyframes bounceIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .r-head .omo { color: var(--pink); font-weight: 900; font-size: 20px; }
+  .r-head h2 { font-size: clamp(22px, 6.4vw, 27px); font-weight: 900; line-height: 1.4; margin-top: 4px; }
+  .r-head h2 em { font-style: normal; color: var(--pink-deep); }
+  .r-head .one { display: inline-block; background: #fff; color: var(--pink-deep); font-weight: 800; font-size: 15.5px; margin-top: 10px; padding: 8px 14px; border-radius: 12px; box-shadow: var(--shadow); line-height: 1.45; }
+  .card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .card li { font-size: 15px; line-height: 1.6; color: #4E3442; padding-left: 18px; position: relative; }
+  .card li::before { content: "💗"; position: absolute; left: 0; top: 1px; font-size: 11px; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .tags span { background: var(--pink-soft); color: var(--pink-deep); font-size: 13.5px; font-weight: 700; padding: 6px 12px; border-radius: 99px; }
+  .card { background: var(--card); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+  .card p { font-size: 15.5px; line-height: 1.7; color: #4E3442; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .facts div { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; }
+  .facts small { display: block; font-size: 12.5px; color: var(--sub); font-weight: 700; }
+  .facts strong { display: block; font-size: 15.5px; margin-top: 4px; line-height: 1.4; }
+  .meter { height: 12px; background: var(--pink-soft); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #FF9CC4, var(--pink-deep)); border-radius: 99px; transition: width 1.2s ease .3s; }
+  .score { display: flex; justify-content: space-between; align-items: baseline; }
+  .score b { font-size: 26px; color: var(--pink-deep); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+  .note { text-align: center; font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(58, 34, 48, .92); color: #fff;
+    font-size: 14.5px; font-weight: 600; padding: 12px 18px; border-radius: 12px;
+    opacity: 0; pointer-events: none; transition: all .25s ease; white-space: nowrap; z-index: 30;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-height: 640px) {
+    .head h1 { margin-top: 8px; }
+    .head p { display: none; }
+    .r-head .big { font-size: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chant.pop, .heart, .r-head .big, .hub.beat { animation-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <section class="screen on" id="s-spin">
+    <div class="head">
+      <span class="kicker">🐱 야레야레</span>
+      <h1>당신의 <em>미래 남자친구</em>는?</h1>
+      <p>야레야레, 당신의 남자친구를 찾아볼까옹?<br>주문을 외우며 돌림판을 돌려 주세요.</p>
+    </div>
+
+    <div class="stage">
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="hub" id="hub">💗</div>
+        <div class="chant" id="chant"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-main" id="spinBtn" type="button">모에모에 뀽 돌리기 🫶</button>
+    <p class="hint">버튼을 누르면 주문과 함께 돌림판이 돌아가요</p>
+  </section>
+
+  <section class="screen result" id="s-result">
+    <div class="r-head">
+      <div class="photo-wrap">
+        <img id="rPhoto" src="img/p8.jpg" alt="당첨된 미래 남자친구 사진">
+        <span class="spark s1">✨</span><span class="spark s2">💖</span><span class="spark s3">✨</span>
+        <span class="badge">PICK!</span>
+      </div>
+      <div class="omo">어머어머~~ 🙊</div>
+      <h2>이 시대의 최고 <em id="rName"></em>이<br>Pick!!! 됐어요</h2>
+      <div class="one" id="rOne"></div>
+      <div class="tags" id="rTags"></div>
+    </div>
+    <div class="card">
+      <h3>블라블라~~ 이런 남자예요</h3>
+      <p id="rDesc"></p>
+      <ul id="rPoints"></ul>
+    </div>
+    <div class="card">
+      <div class="score"><h3>운명 지수</h3><b id="rScore">0%</b></div>
+      <div class="meter"><i id="rMeter"></i></div>
+      <p style="margin-top:10px" id="rTip"></p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-main" id="shareBtn" type="button">친구에게 공유하기</button>
+      <button class="btn btn-sub" id="retryBtn" type="button">한 번 더 돌리기</button>
+    </div>
+    <p class="note">재미로 보는 돌림판이에요. 결과는 매번 달라질 수 있어요.</p>
+  </section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  // img: img 폴더의 사진 번호 (f번호 = 돌림판 얼굴, p번호 = 결과 사진)
+  // name: "이 시대의 최고 ___이 Pick!!! 됐어요"에 들어갈 이름 (모두 받침 있는 '남'으로 끝남)
+  var TYPES = [
+    { img: 1, name: "과몰입 에겐남", short: "과몰입", color: "#FFC8DD",
+      one: "드라마 보다가 눈이 뒤집히는 남자!!", tags: ["#과몰입", "#감정이입", "#흰자주의"],
+      desc: "에겐남은 섬세하고 말랑한 감성의 남자를 부르는 말이에요. 이 남자는 그 감성이 넘쳐서 드라마 클라이맥스만 오면 눈이 뒤집혀요.",
+      points: ["주인공이 울면 같이 운다", "웹툰 댓글을 진심으로 길게 단다", "노래방에서 발라드를 눈 감고 부른다"],
+      tip: "같이 드라마 볼 때 휴지를 꼭 챙기세요." },
+    { img: 2, name: "휴양지 허세 테토남", short: "허세남", color: "#BDE0FE",
+      one: "선글라스는 머리 위에, 허세는 하늘 위에!!", tags: ["#휴양지", "#선글라스", "#폼생폼사"],
+      desc: "테토남은 직진하고 상남자 기운이 넘치는 남자를 부르는 말이에요. 이 남자는 여행만 가면 테토 기운이 두 배가 돼서 모든 사진을 화보처럼 찍어요.",
+      points: ["선글라스를 눈이 아니라 머리에 쓴다", "야자수만 보면 셀카를 찍는다", "민소매를 여행 가방에 다섯 벌 챙긴다"],
+      tip: "여행 사진은 이 남자에게 맡기세요. 본인 사진이 더 많겠지만요." },
+    { img: 3, name: "산꼭대기 화보 에겐남", short: "화보남", color: "#FFE5A5",
+      one: "등산 와서 바위 위 화보 찍는 남자!!", tags: ["#등산", "#바위화보", "#먼산응시"],
+      desc: "산에 오르면 정상보다 사진 스폿을 먼저 찾는 남자예요. 바위에 걸터앉아 먼 산을 바라보는 각도를 이미 연구해 왔어요.",
+      points: ["등산복보다 사진 각도에 진심이다", "정상에서 먼 곳을 응시하는 사진만 50장", "내려와서 막걸리는 꼭 마신다"],
+      tip: "사진 찍어 줄 때 \"자연스럽게!\" 한마디면 돼요." },
+    { img: 4, name: "새벽 러닝 테토남", short: "러닝남", color: "#D7C8FF",
+      one: "새벽 6시에 10km 뛰고 출근하는 남자!!", tags: ["#러닝", "#갓생", "#아침형인간"],
+      desc: "알람 없이 새벽에 눈이 떠지는 남자예요. 뛰고 나서 러닝 기록을 인증하는 게 하루의 시작이에요.",
+      points: ["러닝 앱 기록을 단톡방에 올린다", "주말 마라톤 대회를 미리 신청해 둔다", "운동화가 신발장의 절반이다"],
+      tip: "같이 뛰자고 하면 천천히 뛰어 줄 거예요. 아마도요." },
+    { img: 5, name: "브이 장인 반반남", short: "브이남", color: "#FFD6A5",
+      one: "작업복 입고 양손 브이 하는 남자!!", tags: ["#에겐테토반반", "#양손브이", "#작업복핏"],
+      desc: "옷은 테토, 포즈는 에겐인 반반 매력의 남자예요. 사진기만 보면 반사적으로 양손 브이가 나와요.",
+      points: ["사진 찍자고 하면 브이가 0.1초 만에 나온다", "작업복도 화보처럼 소화한다", "웃을 때 소리가 크다"],
+      tip: "브이 말고 다른 포즈를 요청해 보세요. 그래도 브이가 나와요." },
+    { img: 6, name: "츤데레 테토남", short: "츤데레", color: "#CAFFBF",
+      one: "말없이 고기만 굽는 남자!!", tags: ["#츤데레", "#고기담당", "#무심한척"],
+      desc: "말은 툭툭 던지는데 내 접시에는 제일 잘 익은 고기가 올라가 있어요. 무심한 척 다 챙기는 남자예요.",
+      points: ["고깃집에서 집게를 절대 놓지 않는다", "고맙다고 하면 귀가 빨개진다", "답장은 늦는데 내용은 길다"],
+      tip: "고기 맛있다고 말해 주세요. 다음 판도 이 남자가 구워요." },
+    { img: 7, name: "에겐남", short: "에겐남", color: "#A0E7E5",
+      one: "리액션 하나로 하루를 녹이는 남자!!", tags: ["#감성충만", "#리액션장인", "#눈웃음"],
+      desc: "작은 일에도 \"헐 대박 너무 귀여워\"를 외치는 남자예요. 내 기분을 나보다 먼저 알아채요.",
+      points: ["카페 가면 케이크 사진부터 30장 찍는다", "기념일은 100일 단위로 다 챙긴다", "슬픈 영화 보면 나보다 먼저 운다"],
+      tip: "칭찬 한 번이면 하루 종일 기분 좋은 남자예요." },
+    { img: 8, name: "테토남", short: "테토남", color: "#FFAFCC",
+      one: "화장실에서 앉아서 소변 보는 남자!!", tags: ["#반전매력", "#근육과매너", "#청결테토"],
+      desc: "겉으로는 헬스, 고기, 직진 고백이 기본인 상남자예요. 그런데 화장실에서만큼은 변기를 위해 조용히 앉는 매너 반전 테토예요.",
+      points: ["삼겹살은 무조건 본인이 굽는다", "고백할 때 돌려 말하지 않는다", "변기 커버를 한 번도 안 올려 둔 적이 없다"],
+      tip: "반전 매력에 빠지면 답이 없어요. 화장실 청결도는 이미 합격이에요." },
+    { img: 9, name: "콧구멍 셀카 테토남", short: "콧구멍", color: "#E2F0CB",
+      one: "셀카를 무조건 아래에서 찍는 남자!!", tags: ["#아래각", "#콧구멍직캠", "#자신감"],
+      desc: "셀카 각도에 대한 고민이 전혀 없는 남자예요. 어느 각도든 자신 있어서 늘 턱 아래에서 찍어요.",
+      points: ["프로필 사진이 전부 아래 각도다", "영상통화 화면에 콧구멍만 보인다", "본인은 이 각도가 제일 잘 나온다고 믿는다"],
+      tip: "셀카 각도를 알려 주지 마세요. 이 자신감이 매력이에요." },
+    { img: 10, name: "머리 세팅 에겐남", short: "세팅남", color: "#F1C0E8",
+      one: "드라이에 30분 쓰는 남자!!", tags: ["#머리세팅", "#왁스장인", "#바람주의"],
+      desc: "외출 준비의 절반을 머리에 쓰는 남자예요. 바람 부는 날에는 약속 장소에 모자를 쓰고 나타나요.",
+      points: ["드라이기와 왁스를 여행 가방에 꼭 챙긴다", "머리가 눌릴까 봐 후드를 안 쓴다", "거울을 지나칠 때마다 앞머리를 만진다"],
+      tip: "머리 예쁘다고 말해 주세요. 내일은 40분 세팅해 올 거예요." }
+  ];
+  var CHANTS = ["오이시쿠나레~ 🫶", "오이시쿠나레~ 🫶", "모에모에~ 💗"];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var N = TYPES.length, SEG = 360 / N;
+  var rotation = 0, spinning = false, current = null;
+
+  // 돌림판 그리기
+  (function drawWheel() {
+    var r = 100, cx = 100, cy = 100;
+    var parts = ['<defs><clipPath id="faceClip"><circle cx="100" cy="30" r="14"/></clipPath></defs>'];
+    for (var i = 0; i < N; i++) {
+      var a0 = (i * SEG - 90) * Math.PI / 180, a1 = ((i + 1) * SEG - 90) * Math.PI / 180;
+      var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      parts.push('<path d="M' + cx + ',' + cy + ' L' + x0.toFixed(2) + ',' + y0.toFixed(2) + ' A' + r + ',' + r + ' 0 0 1 ' + x1.toFixed(2) + ',' + y1.toFixed(2) + ' Z" fill="' + TYPES[i].color + '" stroke="#fff" stroke-width="1.5"/>');
+      var mid = i * SEG + SEG / 2;
+      parts.push('<g transform="rotate(' + mid + ' 100 100)">' +
+        '<circle cx="100" cy="30" r="15.5" fill="#fff"/>' +
+        '<image href="img/f' + TYPES[i].img + '.jpg" x="86" y="16" width="28" height="28" clip-path="url(#faceClip)" preserveAspectRatio="xMidYMid slice"/>' +
+        '<text x="100" y="56" text-anchor="middle" dominant-baseline="middle" font-size="7.6" font-weight="800" fill="#3A2230">' + TYPES[i].short + '</text>' +
+        '</g>');
+    }
+    $("wheel").innerHTML = '<svg viewBox="0 0 200 200" aria-label="미래 남자친구 돌림판">' + parts.join("") + '</svg>';
+  })();
+
+  TYPES.forEach(function (t) { var im = new Image(); im.src = "img/p" + t.img + ".jpg"; });
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("on"); });
+    $(id).classList.add("on");
+    window.scrollTo(0, 0);
+  }
+
+  function chant(text, final) {
+    var c = $("chant");
+    c.textContent = text;
+    c.classList.toggle("final", !!final);
+    c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  }
+
+  function burst() {
+    var box = $("wheel").getBoundingClientRect();
+    var cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    var icons = ["💗", "💖", "💕", "✨", "🫶", "💘"];
+    for (var i = 0; i < 26; i++) {
+      var h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = icons[i % icons.length];
+      var ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 140;
+      h.style.left = cx - 11 + "px"; h.style.top = cy - 11 + "px";
+      h.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      h.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+      h.style.setProperty("--rot", (Math.random() * 80 - 40) + "deg");
+      h.style.animationDelay = (Math.random() * 0.15) + "s";
+      document.body.appendChild(h);
+      setTimeout(function (el) { el.remove(); }, 1600, h);
+    }
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    $("spinBtn").disabled = true;
+    $("hub").classList.add("beat");
+
+    var idx = Math.floor(Math.random() * N);
+    var center = idx * SEG + SEG / 2;
+    var jitter = (Math.random() - 0.5) * SEG * 0.6;
+    var target = -center + jitter;
+    var delta = ((target - rotation) % 360 + 360) % 360;
+    rotation += 360 * 6 + delta;
+
+    var DURATION = 4200;
+    var w = $("wheel");
+    w.style.transition = "transform " + DURATION + "ms cubic-bezier(0.17, 0.67, 0.12, 1)";
+    w.style.transform = "rotate(" + rotation + "deg)";
+
+    CHANTS.forEach(function (t, i) { setTimeout(function () { chant(t); }, i * 1150); });
+
+    setTimeout(function () {
+      chant("뀽!!! 💘", true);
+      burst();
+      try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {}
+      $("hub").classList.remove("beat");
+    }, DURATION);
+
+    setTimeout(function () {
+      showResult(idx);
+      spinning = false;
+      $("spinBtn").disabled = false;
+    }, DURATION + 1300);
+  }
+
+  function showResult(idx) {
+    var t = TYPES[idx];
+    current = t;
+    $("rPhoto").src = "img/p" + t.img + ".jpg";
+    $("rName").textContent = t.name;
+    $("rOne").textContent = t.one;
+    $("rTags").innerHTML = t.tags.map(function (x) { return "<span>" + x + "</span>"; }).join("");
+    $("rDesc").textContent = t.desc;
+    $("rPoints").innerHTML = t.points.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    var score = 77 + Math.floor(Math.random() * 23);
+    $("rTip").textContent = t.tip;
+    $("rMeter").style.width = "0";
+    show("s-result");
+    countUp(score);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $("rMeter").style.width = score + "%"; }); });
+  }
+
+  function countUp(to) {
+    var el = $("rScore"), start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 1200, 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + "%";
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("on"); }, 2000);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  $("spinBtn").addEventListener("click", spin);
+  $("retryBtn").addEventListener("click", function () { show("s-spin"); });
+  $("shareBtn").addEventListener("click", function () {
+    var url = location.href.split("#")[0];
+    var text = current ? "어머어머~~ 내 미래 남자친구로 이 시대의 최고 " + current.name + "이 Pick 됐어요 💘 너도 돌려 봐!" : "당신의 미래 남자친구는?";
+    if (navigator.share) {
+      navigator.share({ title: "미래 남친 돌림판", text: text, url: url }).catch(function () {});
+    } else {
+      copyText(text + " " + url).then(function () { toast("링크를 복사했어요"); }, function () { toast("복사에 실패했어요"); });
+    }
+  });
+})();
+</script>
+</body>
+</html>

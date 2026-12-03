@@ -1,0 +1,15 @@
+{
+  "name": "당신의 미래 남자친구는?",
+  "short_name": "미래 남친",
+  "description": "야레야레, 당신의 남자친구를 찾아볼까옹?",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF0F5",
+  "theme_color": "#FFF0F5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
